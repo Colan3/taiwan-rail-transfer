@@ -25,6 +25,8 @@ const mapStations = {origin: '', destination: ''};
 const directStations = {origin: '', destination: ''};
 let stationOnly = false, selected = mapStations;
 const times = {map: ['00', '00'], legacy: ['17', '00']};
+const phoneLayout = window.matchMedia('(max-width: 619px)');
+let resultCategory = 'all';
 let picker, mapAuthFailed = false;
 const titleCase = key => key === 'origin' ? 'Origin' : 'Destination';
 const initialLocationHelp = get('locationHelp').textContent;
@@ -71,7 +73,13 @@ async function setupGoogle() {
       key: GOOGLE_MAPS_BROWSER_KEY.trim(), mapHost: get('railMap'),
       onStatus: (message, side) => {
         get('mapNotice').textContent = message;
-        if (side) get(side + 'PointStatus').textContent = '已定位，請在地圖上點一下確認。';
+        if (side) {
+          get(side + 'PointStatus').textContent = '已定位，請在地圖上點一下確認。';
+          if (phoneLayout.matches && enabled && !stationOnly) {
+            get('railMap').focus({preventScroll: true});
+            get('railMap').scrollIntoView({block: 'center'});
+          }
+        }
       },
       onTarget: setActivePoint,
       onPreview: side => { get(side + 'Coordinates').value = ''; setCoordinates(side); },
@@ -79,6 +87,10 @@ async function setupGoogle() {
         get(side + 'Coordinates').value = `${point.latitude.toFixed(7)}, ${point.longitude.toFixed(7)}`;
         setCoordinates(side);
         get('mapNotice').textContent = `已確認${side === 'origin' ? '出發地' : '抵達地'}。`;
+        if (phoneLayout.matches) {
+          const missing = endpoints.find(key => !points[key]);
+          get(missing ? 'google' + titleCase(missing) : 'networkDateHeading').scrollIntoView({block: 'start'});
+        }
       },
     });
     if (mapAuthFailed) return;
@@ -154,6 +166,11 @@ function render() {
   const area = get('networkComparison');
   area.replaceChildren();
   get('networkRecommend').disabled = !results?.all.arrival.length;
+  const tabs = get('mobileResultTabs');
+  tabs.hidden = !results;
+  for (const button of tabs.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.result === resultCategory));
+  }
   for (const [id, value] of [['networkArrival', 'arrival'], ['networkPrice', 'price']]) {
     get(id).classList.toggle('active', sort === value);
     get(id).setAttribute('aria-pressed', String(sort === value));
@@ -168,6 +185,7 @@ function render() {
     return element;
   }
   for (const [key, title] of [['all', '綜合 TOP 3'], ['direct', '直達 TOP 3'], ['transfer', '轉乘 TOP 3']]) {
+    if (phoneLayout.matches && key !== resultCategory) continue;
     append('h3', title, area);
     const plans = results[key][sort];
     if (!plans.length) {
@@ -180,9 +198,14 @@ function render() {
       displayPlanLines(append('div', '', card, 'plan-lines'), planLines(plan));
       const button = append('button', '套用這組', card);
       button.type = 'button';
-      button.addEventListener('click', () => apply(plan));
+      button.addEventListener('click', () => showSelectedPlan(plan));
     }
   }
+}
+
+function showSelectedPlan(plan) {
+  apply(plan);
+  if (phoneLayout.matches) get('networkTrip').scrollIntoView({block: 'start'});
 }
 
 function setActivePoint(point) {
@@ -267,6 +290,7 @@ function query() {
           `已比較 ${date} 當天班次：${origin.length} 個出發站、${destination.length} 個抵達站。` :
           `${date} 沒有符合條件的直達或台鐵＋高鐵轉乘。可調整出發時間或${stationOnly ? '車站' : '地圖選點'}。`;
         render();
+        if (phoneLayout.matches) get('networkPlans').scrollIntoView({block: 'start'});
       };
       worker.onerror = () => {
         if (worker !== searchWorker) return;
@@ -328,8 +352,10 @@ function setStationMode(direct) {
   get('networkLocationEntry').hidden = direct;
   get('stationSearchHelp').hidden = direct;
   get('directStationHelp').hidden = !direct;
-  get('chooseStations').textContent = direct ? '改用地圖選點' : '直接選站';
-  get('chooseStations').setAttribute('aria-pressed', String(direct));
+  for (const id of ['chooseStations', 'mobileChooseStations']) {
+    get(id).textContent = direct ? '改用地圖選點' : '直接選站';
+    get(id).setAttribute('aria-pressed', String(direct));
+  }
   markChanged(true);
   loadStationLocations().then(() => {
     if (direct === stationOnly) updateCandidates();
@@ -442,7 +468,17 @@ get('legacyMode').addEventListener('click', () => setMode(false));
 get('networkMode').addEventListener('click', () => setMode(true));
 get('date').addEventListener('change', () => { if (enabled) markChanged(true); });
 get('searchNetwork').addEventListener('click', load);
-get('chooseStations').addEventListener('click', () => setStationMode(!stationOnly));
+for (const id of ['chooseStations', 'mobileChooseStations']) {
+  get(id).addEventListener('click', () => setStationMode(!stationOnly));
+}
+get('mobileResultTabs').addEventListener('click', event => {
+  const category = event.target.closest('button')?.dataset.result;
+  if (category) {
+    resultCategory = category;
+    render();
+  }
+});
+phoneLayout.addEventListener('change', render);
 for (const [key, id] of [['origin', 'pickOrigin'], ['destination', 'pickDestination']]) {
   get(id).addEventListener('click', () => {
     setActivePoint(key);
@@ -496,7 +532,7 @@ get('swapStations').addEventListener('click', () => {
 for (const [id, value] of [['networkArrival', 'arrival'], ['networkPrice', 'price']]) {
   get(id).addEventListener('click', () => { sort = value; render(); });
 }
-get('networkRecommend').addEventListener('click', () => apply(results.all.arrival[0]));
+get('networkRecommend').addEventListener('click', () => showSelectedPlan(results.all.arrival[0]));
 get('networkCopy').addEventListener('click', async () => {
   const preview = get('networkPreview');
   try {
