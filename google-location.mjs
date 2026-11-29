@@ -52,9 +52,14 @@ export function loadGoogle(key) {
 // Places API result. No place data or coordinates are written to storage.
 export async function createGooglePicker({key, mapHost, onPoint, onStatus, onTarget, onPreview}) {
   const maps = await loadGoogle(key);
-  const [{Map, Circle}, {PlaceAutocompleteElement}, {LatLngBounds}] = await Promise.all([
-    maps.importLibrary('maps'), maps.importLibrary('places'), maps.importLibrary('core'),
-  ]);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Google Maps libraries unavailable')), 10000);
+  });
+  const [{Map, Circle}, {PlaceAutocompleteElement}, {LatLngBounds}] = await Promise.race([
+    Promise.all([maps.importLibrary('maps'), maps.importLibrary('places'), maps.importLibrary('core')]),
+    timeout,
+  ]).finally(() => clearTimeout(timer));
   const map = new Map(mapHost, {
     zoom: 8, center: {lat: 23.8, lng: 120.95}, fullscreenControl: true,
     mapTypeControl: false, streetViewControl: false, clickableIcons: false,

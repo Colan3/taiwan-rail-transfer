@@ -81,6 +81,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
 </div>
 <div class="tabs" id="legacyDirection" hidden role="group" aria-label="選擇去程或返程"><button id="outbound" class="active" type="button" aria-pressed="true">➡️ 去程</button><button id="inbound" type="button" aria-pressed="false">⬅️ 返程</button></div>
 <div id="networkStations">
+ <div id="networkLocationEntry">
   <h3 class="location-step">1. 用 Google 地圖確認兩個地點</h3>
  <p class="muted map-help" id="locationHelp">輸入地名、地址或地標後，用 Google 地圖確認位置。未設定內嵌地圖時，在 Google 地圖上以右鍵點位置、複製第一行座標，再貼回各自欄位。</p>
  <div class="grid endpoint-grid">
@@ -102,13 +103,15 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
   <div id="railMap" role="region" aria-label="Google 地圖：確認出發與抵達地點"></div>
  </div>
  <p id="mapNotice" class="muted" role="status"></p>
+ </div>
  <h3 class="location-step">2. 選日期、查班次</h3>
 </div>
 <div class="grid query-time" style="margin-top:14px"><div class="date-field"><label for="date">搭乘日期</label><input id="date" type="date"></div><div><label for="hour">出發小時（24 小時制）</label><select id="hour"></select></div><div><label for="minute">出發分鐘</label><select id="minute"></select></div></div>
 <div id="legacyWalk" hidden><p class="muted">出發時間是第一段列車的最早出發時間。選擇第一段後，第二、三段會依實際轉乘時間自動篩選。</p><div class="grid"><div><label id="walk1label" for="walk1">豐富 → 高鐵苗栗（分鐘）</label><input id="walk1" type="number" min="0" max="180" value="15"></div><div><label id="walk2label" for="walk2">高鐵台中 → 新烏日（分鐘）</label><input id="walk2" type="number" min="0" max="180" value="15"></div></div></div>
 <div id="networkRailControls">
- <div class="map-tools"><button id="searchNetwork" class="query-main" type="button" disabled>查詢班次</button><button id="swapStations" type="button" disabled>交換出發與抵達</button></div>
- <p class="muted">兩端各自只比較<strong>直線 5 公里內</strong>、當天有班次的台鐵和高鐵站。</p>
+ <div class="map-tools"><button id="searchNetwork" class="query-main" type="button" disabled>查詢班次</button><button id="swapStations" type="button" disabled>交換出發與抵達</button><button id="chooseStations" type="button" aria-pressed="false">直接選站</button></div>
+ <p id="stationSearchHelp" class="muted">兩端各自只比較<strong>直線 5 公里內</strong>、當天有班次的台鐵和高鐵站。</p>
+ <p id="directStationHelp" class="muted" hidden>直接選擇出發站與抵達站，再按「查詢班次」。</p>
  <div class="grid station-grid">
   <div><label for="origin">出發站</label><select id="origin" disabled><option>請先確認出發地</option></select><p class="muted point-info" id="originInfo"></p></div>
   <div><label for="destination">抵達站</label><select id="destination" disabled><option>請先確認抵達地</option></select><p class="muted point-info" id="destinationInfo"></p></div>
