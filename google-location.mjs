@@ -61,6 +61,7 @@ export async function createGooglePicker({key, mapHost, onPoint, onStatus, onTar
     gestureHandling: 'cooperative',
   });
   let target = 'origin', revision = 0, circles = [];
+  const previews = {};
   const label = side => side === 'origin' ? '出發地' : '抵達地';
   const pick = (latlng) => {
     if (!latlng) return;
@@ -77,17 +78,19 @@ export async function createGooglePicker({key, mapHost, onPoint, onStatus, onTar
     field.setAttribute('aria-label', `Google 搜尋${label(side)}`);
     field.addEventListener('gmp-select', async ({placePrediction}) => {
       const latest = ++revision;
+      delete previews[side];
       onPreview(side);
       try {
         const place = placePrediction.toPlace();
         await place.fetchFields({fields: ['location']});
         if (latest !== revision) return;
         if (!place.location) throw Error();
+        previews[side] = place.location;
         target = side;
         onTarget(side);
         map.setCenter(place.location);
         map.setZoom(16);
-        onStatus(`已定位${label(side)}附近。請點 Google 地圖確認位置。`);
+        onStatus(`已定位${label(side)}附近。請點 Google 地圖確認位置。`, side);
       } catch {
         if (latest === revision) onStatus('Google 無法定位該地點，請重新選取或輸入座標。');
       }
@@ -97,7 +100,20 @@ export async function createGooglePicker({key, mapHost, onPoint, onStatus, onTar
   }
   return {
     addField,
-    setTarget(side) { revision++; target = side; },
+    setTarget(side) {
+      revision++;
+      target = side;
+      if (previews[side]) {
+        map.setCenter(previews[side]);
+        map.setZoom(16);
+      }
+      mapHost.scrollIntoView({block: 'center'});
+    },
+    resetPreviews() {
+      revision++;
+      delete previews.origin;
+      delete previews.destination;
+    },
     showPoints(points, fit = false) {
       for (const circle of circles) circle.setMap(null);
       circles = [];

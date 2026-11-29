@@ -15,7 +15,9 @@ const fare = amount => amount === null ? '票價待確認' : `NT$ ${amount}`;
 const stationLabel = (id, stations) => `${operator(id.split(':')[0])} ${stations[id]}`;
 let enabled = true, sequence = 0, sort = 'arrival';
 let day = null, stations = {}, locations = {}, catalog = {}, results = null, searchWorker;
+let locationRequest, stationDirectory = {};
 const endpoints = ['origin', 'destination'];
+const endpointLabel = key => key === 'origin' ? '出發地' : '抵達地';
 const points = {origin: null, destination: null};
 const candidates = {origin: [], destination: []};
 const selected = {origin: '', destination: ''};
@@ -36,6 +38,8 @@ function showGoogleFallback(message) {
   for (const key of endpoints) {
     get('google' + titleCase(key)).replaceChildren();
     get('manual' + titleCase(key)).hidden = false;
+    get(key + 'CoordinateField').hidden = false;
+    get(key + 'PointStatus').hidden = true;
   }
   get('mapNotice').textContent = message;
 }
@@ -51,7 +55,10 @@ async function setupGoogle() {
   try {
     const loadedPicker = await createGooglePicker({
       key: GOOGLE_MAPS_BROWSER_KEY.trim(), mapHost: get('railMap'),
-      onStatus: message => { get('mapNotice').textContent = message; },
+      onStatus: (message, side) => {
+        get('mapNotice').textContent = message;
+        if (side) get(side + 'PointStatus').textContent = '已定位，請在地圖上點一下確認。';
+      },
       onTarget: setActivePoint,
       onPreview: side => { get(side + 'Coordinates').value = ''; setCoordinates(side); },
       onPoint: (side, point) => {
@@ -64,9 +71,11 @@ async function setupGoogle() {
     picker = loadedPicker;
     for (const key of endpoints) {
       get('manual' + titleCase(key)).hidden = true;
+      get(key + 'CoordinateField').hidden = true;
+      get(key + 'PointStatus').hidden = false;
       picker.addField(key, get('google' + titleCase(key)));
     }
-    get('locationHelp').textContent = '輸入地名、地址或地標並選取 Google 建議。地圖定位後，點一下你要的確切位置以確認，兩端都確認後再查詢班次。';
+    get('locationHelp').textContent = '輸入地名後選取 Google 建議，再點一下地圖上的位置。每確認一端，就會列出附近車站。';
     get('mapNotice').textContent = '';
     picker.showPoints(points);
   } catch {
@@ -171,8 +180,14 @@ function markChanged(resetDay = false) {
   clearResults();
   if (resetDay) updateCandidates();
   get('searchNetwork').disabled = !points.origin || !points.destination;
-  get('networkStatus').textContent = points.origin && points.destination ?
-    '位置已確認。請按「查詢班次」。' : '先確認出發地與抵達地，再按「查詢班次」。';
+  const missing = endpoints.filter(key => !points[key]).map(endpointLabel);
+  get('networkStatus').textContent = missing.length ?
+    `請先確認${missing.join('與')}，再按「查詢班次」。` : '位置已確認。請按「查詢班次」。';
+}
+
+function showPointStatus(key) {
+  get(key + 'PointStatus').textContent = points[key] ?
+    `已確認${endpointLabel(key)}。` : `尚未確認${endpointLabel(key)}。`;
 }
 
 function setCoordinates(key) {
@@ -181,8 +196,10 @@ function setCoordinates(key) {
   if (input.value.trim() && !points[key]) input.setAttribute('aria-invalid', 'true');
   else input.removeAttribute('aria-invalid');
   selected[key] = '';
+  showPointStatus(key);
   markChanged(true);
   picker?.showPoints(points, Boolean(points.origin && points.destination));
+  if (points[key]) loadStationLocations().then(updateCandidates, () => {});
 }
 
 function query() {
@@ -231,23 +248,25 @@ function query() {
 }
 
 function updateCandidates() {
+  const names = day ? stations : stationDirectory;
   for (const key of endpoints) {
     const select = get(key), point = points[key];
-    candidates[key] = day ? nearbyStations(point, stations, locations) : [];
+    candidates[key] = nearbyStations(point, names, locations);
     const list = candidates[key];
-    if (!point || !day) select.replaceChildren(new Option('請先查詢班次', ''));
-    else if (!list.length) select.replaceChildren(new Option('5 公里內無當天車站', ''));
+    if (!point) select.replaceChildren(new Option(`請先確認${endpointLabel(key)}`, ''));
+    else if (!Object.keys(names).length) select.replaceChildren(new Option('請按「查詢班次」載入車站', ''));
+    else if (!list.length) select.replaceChildren(new Option(day ? '5 公里內無當天車站' : '5 公里內沒有車站', ''));
     else {
       select.replaceChildren(new Option(`比較範圍內全部 ${list.length} 站`, ''));
       for (const {id, distance} of list) {
-        select.append(new Option(`${stationLabel(id, stations)}（${distance.toFixed(2)} 公里）`, id));
+        select.append(new Option(`${stationLabel(id, names)}（${distance.toFixed(2)} 公里）`, id));
       }
       if (selected[key] && !list.some(station => station.id === selected[key])) selected[key] = '';
       select.value = selected[key];
     }
     select.disabled = !list.length;
-    get(key + 'Info').textContent = point ?
-      `${point.latitude.toFixed(4)}, ${point.longitude.toFixed(4)}${day ? `｜附近 ${list.length} 站` : ''}` : '';
+    get(key + 'Info').textContent = point && Object.keys(names).length ?
+      `附近 ${list.length} 站${day ? '有當日班次' : '，查詢後依日期核對'}` : '';
   }
   get('swapStations').disabled = !points.origin || !points.destination;
 }
@@ -256,6 +275,20 @@ async function readJson(path) {
   const response = await fetch(path, {cache: 'no-cache'});
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
+}
+
+function loadStationLocations() {
+  locationRequest ??= readJson('data/station-locations.json').then(data => {
+    locations = data;
+    stationDirectory = Object.fromEntries(Object.entries(data)
+      .filter(([, station]) => station.name)
+      .map(([id, station]) => [id, station.name]));
+    return data;
+  }).catch(error => {
+    locationRequest = null;
+    throw error;
+  });
+  return locationRequest;
 }
 
 async function readDay(date) {
@@ -286,7 +319,7 @@ async function load() {
     const [loadedDay, fares, stationLocations] = await Promise.all([
       readDay(date),
       readJson('data/network-fares.json').catch(() => null),
-      readJson('data/station-locations.json'),
+      loadStationLocations(),
     ]);
     if (request !== sequence) return;
     stations = loadedDay.stations;
@@ -295,7 +328,13 @@ async function load() {
     if (!mapped.length) throw new Error('缺少車站經緯度');
     catalog = fares?.fares ?? {};
     day = loadedDay;
+    const chosenStations = {...selected};
     updateCandidates();
+    const unavailable = endpoints.filter(key => chosenStations[key] && !selected[key]);
+    if (unavailable.length) {
+      get('networkStatus').textContent = `${unavailable.map(endpointLabel).join('、')}原選車站當日無班次，請重新選站後再查詢。`;
+      return;
+    }
     query();
     if (mapped.length < Object.keys(stations).length) {
       get('mapNotice').textContent = '部分車站缺少座標，未納入 5 公里篩選。';
@@ -366,9 +405,11 @@ get('swapStations').addEventListener('click', () => {
     [a.value, b.value] = [b.value, a.value];
   }
   [points.origin, points.destination] = [points.destination, points.origin];
+  for (const key of endpoints) showPointStatus(key);
   selected.origin = selected.destination = '';
   markChanged(true);
   if (picker) {
+    picker.resetPreviews();
     for (const key of endpoints) {
       const host = get('google' + titleCase(key));
       host.replaceChildren();

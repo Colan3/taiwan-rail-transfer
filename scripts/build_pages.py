@@ -9,6 +9,24 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def add_station_names(data):
+    locations_path = data / 'station-locations.json'
+    locations = json.loads(locations_path.read_text(encoding='utf-8'))
+    manifest = json.loads((data / 'dates.json').read_text(encoding='utf-8'))
+    for date in manifest['availableDates']:
+        network = data / 'network' / f'{date}.json'
+        if not network.is_file():
+            continue
+        timetable = json.loads(network.read_text(encoding='utf-8'))
+        served = {stop[0] for train in timetable['trains']
+                  if train[0] != 'TRA' or len(train) < 5 or '專開' not in (train[4] or '')
+                  for stop in train[3]}
+        for station in served:
+            if station in locations:
+                locations[station]['name'] = timetable['stations'][station]
+    locations_path.write_text(json.dumps(locations, ensure_ascii=False) + '\n', encoding='utf-8')
+
+
 def build(target, key):
     if not re.fullmatch(r'AIza[A-Za-z0-9_-]{35}', key):
         raise ValueError('Set GOOGLE_MAPS_BROWSER_KEY to the restricted Google browser API key.')
@@ -17,6 +35,7 @@ def build(target, key):
         for path in ROOT.glob(pattern):
             shutil.copy2(path, target)
     shutil.copytree(ROOT / 'data', target / 'data')
+    add_station_names(target / 'data')
     (target / 'google-maps-config.mjs').write_text(
         f'export const GOOGLE_MAPS_BROWSER_KEY = {json.dumps(key)};\n',
         encoding='utf-8',

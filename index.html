@@ -87,16 +87,18 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
   <fieldset class="endpoint-box"><legend>出發地</legend>
    <div id="googleOrigin"></div>
    <div id="manualOrigin"><label for="originTerm">地名或地址</label><input id="originTerm" placeholder="例如：竹南運動公園" maxlength="240"><a id="originMaps" href="https://www.google.com/maps/" target="_blank" rel="noopener">在 Google 地圖找出發地 ↗</a></div>
-   <label for="originCoordinates">出發地座標（緯度, 經度）</label><input id="originCoordinates" autocomplete="off" spellcheck="false" placeholder="例如：24.6857, 120.8800" maxlength="64">
+   <p id="originPointStatus" class="muted" role="status" hidden>尚未確認出發地。</p>
+   <div id="originCoordinateField"><label for="originCoordinates">出發地座標（緯度, 經度）</label><input id="originCoordinates" autocomplete="off" spellcheck="false" placeholder="例如：24.6857, 120.8800" maxlength="64"></div>
   </fieldset>
   <fieldset class="endpoint-box"><legend>抵達地</legend>
    <div id="googleDestination"></div>
    <div id="manualDestination"><label for="destinationTerm">地名或地址</label><input id="destinationTerm" placeholder="例如：台中市政府" maxlength="240"><a id="destinationMaps" href="https://www.google.com/maps/" target="_blank" rel="noopener">在 Google 地圖找抵達地 ↗</a></div>
-   <label for="destinationCoordinates">抵達地座標（緯度, 經度）</label><input id="destinationCoordinates" autocomplete="off" spellcheck="false" placeholder="例如：24.1625, 120.6467" maxlength="64">
+   <p id="destinationPointStatus" class="muted" role="status" hidden>尚未確認抵達地。</p>
+   <div id="destinationCoordinateField"><label for="destinationCoordinates">抵達地座標（緯度, 經度）</label><input id="destinationCoordinates" autocomplete="off" spellcheck="false" placeholder="例如：24.1625, 120.6467" maxlength="64"></div>
   </fieldset>
  </div>
  <div id="googleMapPanel" hidden>
-  <div class="map-tools" role="group" aria-label="選擇要確認的地點"><button id="pickOrigin" aria-pressed="true" class="active" type="button">標記出發地</button><button id="pickDestination" aria-pressed="false" type="button">標記抵達地</button></div>
+  <div class="map-tools" role="group" aria-label="選擇要確認的地點"><button id="pickOrigin" aria-pressed="true" class="active" type="button">在地圖選出發地</button><button id="pickDestination" aria-pressed="false" type="button">在地圖選抵達地</button></div>
   <div id="railMap" role="region" aria-label="Google 地圖：確認出發與抵達地點"></div>
  </div>
  <p id="mapNotice" class="muted" role="status"></p>
@@ -108,8 +110,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
  <div class="map-tools"><button id="searchNetwork" class="query-main" type="button" disabled>查詢班次</button><button id="swapStations" type="button" disabled>交換出發與抵達</button></div>
  <p class="muted">兩端各自只比較<strong>直線 5 公里內</strong>、當天有班次的台鐵和高鐵站。</p>
  <div class="grid station-grid">
-  <div><label for="origin">出發站</label><select id="origin" disabled><option>請先查詢班次</option></select><p class="muted point-info" id="originInfo"></p></div>
-  <div><label for="destination">抵達站</label><select id="destination" disabled><option>請先查詢班次</option></select><p class="muted point-info" id="destinationInfo"></p></div>
+  <div><label for="origin">出發站</label><select id="origin" disabled><option>請先確認出發地</option></select><p class="muted point-info" id="originInfo"></p></div>
+  <div><label for="destination">抵達站</label><select id="destination" disabled><option>請先確認抵達地</option></select><p class="muted point-info" id="destinationInfo"></p></div>
  </div>
  <p class="muted">可比較範圍內所有車站，也可指定一站。直達是不換車的台鐵或高鐵；轉乘須包含兩種運具。排行與票價以車站間計算，不含往返車站的交通。</p>
 </div></section>
