@@ -1226,62 +1226,62 @@
   },
   "THSR:0990": {
     "county": "臺北市",
-    "latitude": 25.0532,
-    "longitude": 121.6071
+    "latitude": 25.053704,
+    "longitude": 121.60709
   },
   "THSR:1000": {
     "county": "臺北市",
-    "latitude": 25.0479,
-    "longitude": 121.5171
+    "latitude": 25.04767,
+    "longitude": 121.516983
   },
   "THSR:1010": {
     "county": "新北市",
-    "latitude": 25.0143,
-    "longitude": 121.4634
+    "latitude": 25.014214,
+    "longitude": 121.4638
   },
   "THSR:1020": {
     "county": "桃園市",
-    "latitude": 25.0131,
-    "longitude": 121.2152
+    "latitude": 25.012861,
+    "longitude": 121.214729
   },
   "THSR:1030": {
     "county": "新竹縣",
-    "latitude": 24.8081,
-    "longitude": 121.0404
+    "latitude": 24.808441,
+    "longitude": 121.04026
   },
   "THSR:1035": {
     "county": "苗栗縣",
-    "latitude": 24.6056,
-    "longitude": 120.8253
+    "latitude": 24.605448,
+    "longitude": 120.825272
   },
   "THSR:1040": {
     "county": "臺中市",
-    "latitude": 24.1121,
-    "longitude": 120.6162
+    "latitude": 24.112484,
+    "longitude": 120.615967
   },
   "THSR:1043": {
     "county": "彰化縣",
-    "latitude": 23.8741,
-    "longitude": 120.5748
+    "latitude": 23.874327,
+    "longitude": 120.574608
   },
   "THSR:1047": {
     "county": "雲林縣",
-    "latitude": 23.7367,
-    "longitude": 120.4158
+    "latitude": 23.736231,
+    "longitude": 120.416512
   },
   "THSR:1050": {
     "county": "嘉義縣",
-    "latitude": 23.4596,
-    "longitude": 120.3233
+    "latitude": 23.459507,
+    "longitude": 120.323257
   },
   "THSR:1060": {
     "county": "臺南市",
-    "latitude": 22.9256,
-    "longitude": 120.2863
+    "latitude": 22.925077,
+    "longitude": 120.286201
   },
   "THSR:1070": {
     "county": "高雄市",
-    "latitude": 22.6869,
-    "longitude": 120.3078
+    "latitude": 22.687391,
+    "longitude": 120.307487
   }
 }
