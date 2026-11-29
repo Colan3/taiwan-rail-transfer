@@ -97,32 +97,42 @@ async function setupGoogle() {
   }
 }
 
-function writePlan(plan) {
+function planLines(plan) {
   const lines = [];
+  const add = (kind, text) => lines.push({kind, text});
   if (!stationOnly && points.origin && points.destination && hasCoordinates(locations[plan.origin]) &&
       hasCoordinates(locations[plan.destination])) {
-    lines.push(`出發地 → ${stationLabel(plan.origin, stations)}：直線 ${distanceKm(points.origin, locations[plan.origin]).toFixed(2)} 公里`);
+    add('endpoint', `出發地 → ${stationLabel(plan.origin, stations)}：直線 ${distanceKm(points.origin, locations[plan.origin]).toFixed(2)} 公里`);
   }
   if (plan.startWalk) {
-    lines.push(`步行 ${formatTime(plan.departure)}｜${stationLabel(plan.origin, stations)} → ${stationLabel(plan.ride.from, stations)}｜預留 ${plan.startWalk} 分鐘`);
+    add('transfer', `步行 ${formatTime(plan.departure)}｜${stationLabel(plan.origin, stations)} → ${stationLabel(plan.ride.from, stations)}｜預留 ${plan.startWalk} 分鐘`);
   }
   for (let leg = plan; leg; leg = leg.next) {
     const {ride} = leg;
     const service = ride.operator === 'TRA' && ride.name ? ` ${ride.name}` : '';
-    lines.push(`${operator(ride.operator)}${service} ${ride.number} 次｜${stations[ride.from]} ${formatTime(ride.departure)} → ${stations[ride.to]} ${formatTime(ride.arrival)}｜${fare(ride.fare)}`);
+    add('train', `${operator(ride.operator)}${service} ${ride.number} 次｜${stations[ride.from]} ${formatTime(ride.departure)} → ${stations[ride.to]} ${formatTime(ride.arrival)}｜${fare(ride.fare)}`);
     if (leg.next) {
       const interchange = ride.to === leg.next.ride.from ? stations[ride.to] :
         `${stationLabel(ride.to, stations)} → ${stationLabel(leg.next.ride.from, stations)}`;
-      lines.push(`轉乘 ${interchange}｜步行預留 ${leg.walk} 分鐘、候車 ${leg.wait} 分鐘`);
+      add('transfer', `轉乘 ${interchange}｜步行預留 ${leg.walk} 分鐘、候車 ${leg.wait} 分鐘`);
     }
     if (leg.endWalk) {
-      lines.push(`步行至 ${stationLabel(leg.destination, stations)}｜預留 ${leg.endWalk} 分鐘｜${formatTime(leg.arrival)} 抵達`);
+      add('transfer', `步行至 ${stationLabel(leg.destination, stations)}｜預留 ${leg.endWalk} 分鐘｜${formatTime(leg.arrival)} 抵達`);
     }
   }
   if (!stationOnly && points.destination && hasCoordinates(locations[plan.destination])) {
-    lines.push(`${stationLabel(plan.destination, stations)} → 抵達地：直線 ${distanceKm(points.destination, locations[plan.destination]).toFixed(2)} 公里`);
+    add('endpoint', `${stationLabel(plan.destination, stations)} → 抵達地：直線 ${distanceKm(points.destination, locations[plan.destination]).toFixed(2)} 公里`);
   }
-  return lines.join('\n');
+  return lines;
+}
+
+function displayPlanLines(container, lines) {
+  container.replaceChildren(...lines.map(({kind, text}) => {
+    const line = document.createElement(kind === 'train' ? 'strong' : 'span');
+    line.className = `itinerary-line itinerary-${kind}`;
+    line.textContent = text;
+    return line;
+  }));
 }
 
 function apply(plan) {
@@ -133,8 +143,10 @@ function apply(plan) {
     get('networkPreview').value = '';
     return;
   }
-  const details = `${writePlan(plan)}\n\n全程 ${plan.arrival - plan.departure} 分鐘｜成人全票 ${fare(plan.price)}`;
-  get('networkSummary').textContent = details;
+  const lines = planLines(plan);
+  const total = `全程 ${plan.arrival - plan.departure} 分鐘｜成人全票 ${fare(plan.price)}`;
+  displayPlanLines(get('networkSummary'), [...lines, {kind: 'total', text: total}]);
+  const details = lines.map(line => line.text).join('\n') + '\n\n' + total;
   get('networkPreview').value = `台灣鐵路行程\n搭乘日期 ${get('date').value}\n${details}\n\n資料為預定時刻表，搭車前請確認官方資訊。`;
 }
 
@@ -165,7 +177,7 @@ function render() {
       const card = append('article', '', area, 'plan');
       append('h4', `第 ${index + 1} 名 · ${formatTime(plan.departure)} → ${formatTime(plan.arrival)}｜${fare(plan.price)}`, card);
       append('p', `全程 ${plan.arrival - plan.departure} 分鐘｜${plan.legs === 1 ? '直達' : `轉乘 ${plan.legs - 1} 次`}`, card, 'plan-metrics');
-      append('p', writePlan(plan), card, 'plan-lines');
+      displayPlanLines(append('div', '', card, 'plan-lines'), planLines(plan));
       const button = append('button', '套用這組', card);
       button.type = 'button';
       button.addEventListener('click', () => apply(plan));
