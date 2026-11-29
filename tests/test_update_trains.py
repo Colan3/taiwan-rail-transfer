@@ -12,12 +12,12 @@ class NetworkPublicationTest(unittest.TestCase):
     def test_station_locations_use_county_from_official_address(self):
         stations = [
             {'StationID': '1010', 'StationAddress': '110台北市信義區',
-             'StationPosition': {'PositionLat': 25.03}},
+             'StationPosition': {'PositionLat': 25.03, 'PositionLon': 121.55}},
             {'StationID': '1030', 'StationAddress': '板橋區',
              'StationPosition': {'PositionLat': 25.01}},
         ]
         self.assertEqual(updater.station_locations('TRA', stations), {
-            'TRA:1010': {'county': '臺北市', 'latitude': 25.03}
+            'TRA:1010': {'county': '臺北市', 'latitude': 25.03, 'longitude': 121.55}
         })
 
     def test_adult_fares_cover_standard_express_train_variants(self):

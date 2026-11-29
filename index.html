@@ -49,6 +49,24 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
 @media(max-width:355px){.wrap{padding-left:7px;padding-right:7px}.card{padding:12px 10px}.grid:not(.query-time){grid-template-columns:1fr}.plan-top h3{flex-basis:100%}}
 [hidden]{display:none!important}
 .station-grid{margin:14px 0}
+#railMap{height:clamp(280px,45vh,460px);border-radius:12px;background:#e5eef3;isolation:isolate}
+.map-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.map-tools button{background:#e6eff7;color:#17456b}
+.map-tools button.active{background:#075b95;color:#fff}
+.map-tools button:disabled{opacity:.5;cursor:not-allowed}
+.point-info{margin:6px 0 0;min-height:2.8em}
+.map-help{margin-bottom:8px}
+ .location-step{margin:17px 0 8px;font-size:1rem}
+ .endpoint-box{min-width:0;border:1px solid #d4e2ed;border-radius:12px;padding:12px}
+ .endpoint-box legend{font-weight:750;color:#17456b;padding:0 5px}
+ .endpoint-box input{margin:4px 0 8px}
+ .endpoint-box a{display:inline-block;padding:5px 0;color:#075b95;font-weight:650}
+ .endpoint-box gmp-place-autocomplete{width:100%;color-scheme:light}
+ .query-main{background:#087c69}
+ .query-main:disabled{opacity:.55;cursor:not-allowed}
+ @media(max-width:619px){.endpoint-grid.grid:not(.query-time){grid-template-columns:1fr}}
+#networkPlans h3{margin:10px 0 0}
+#networkPlans h4{margin:0}
 #networkStatus{margin-bottom:10px}
 #networkPlans .compare-actions{margin-top:14px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -58,19 +76,44 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
 <header><h1>🚄 台灣鐵路轉乘查詢 V12</h1><div>台鐵與高鐵・指定日期預定班次及成人票價</div></header>
 <section class="card" id="query"><h2>查詢條件</h2>
 <div class="tabs" role="group" aria-label="查詢模式">
- <button id="legacyMode" class="active" type="button" aria-pressed="true">竹南 ↔ 二水</button>
- <button id="networkMode" type="button" aria-pressed="false">全站查詢</button>
+ <button id="networkMode" class="active" type="button" aria-pressed="true">Google 地圖查詢</button>
+ <button id="legacyMode" type="button" aria-pressed="false">竹南 ↔ 二水（舊版）</button>
 </div>
-<div class="tabs" id="legacyDirection" role="group" aria-label="選擇去程或返程"><button id="outbound" class="active" type="button" aria-pressed="true">➡️ 去程</button><button id="inbound" type="button" aria-pressed="false">⬅️ 返程</button></div><div class="grid query-time" style="margin-top:14px"><div class="date-field"><label for="date">搭乘日期</label><input id="date" type="date"></div><div><label for="hour">出發小時（24 小時制）</label><select id="hour"></select></div><div><label for="minute">出發分鐘</label><select id="minute"></select></div></div><div id="legacyWalk"><p class="muted">出發時間是第一段列車的最早出發時間。選擇第一段後，第二、三段會依實際轉乘時間自動篩選。</p><div class="grid"><div><label id="walk1label" for="walk1">豐富 → 高鐵苗栗（分鐘）</label><input id="walk1" type="number" min="0" max="180" value="15"></div><div><label id="walk2label" for="walk2">高鐵台中 → 新烏日（分鐘）</label><input id="walk2" type="number" min="0" max="180" value="15"></div></div></div>
-<div id="networkStations" hidden>
- <div class="grid station-grid">
-  <div><label for="origin">出發站</label><select id="origin" disabled></select></div>
-  <div><label for="destination">抵達站</label><select id="destination" disabled></select></div>
+<div class="tabs" id="legacyDirection" hidden role="group" aria-label="選擇去程或返程"><button id="outbound" class="active" type="button" aria-pressed="true">➡️ 去程</button><button id="inbound" type="button" aria-pressed="false">⬅️ 返程</button></div>
+<div id="networkStations">
+  <h3 class="location-step">1. 用 Google 地圖確認兩個地點</h3>
+ <p class="muted map-help" id="locationHelp">輸入地名、地址或地標後，用 Google 地圖確認位置。未設定內嵌地圖時，在 Google 地圖上以右鍵點位置、複製第一行座標，再貼回各自欄位。</p>
+ <div class="grid endpoint-grid">
+  <fieldset class="endpoint-box"><legend>出發地</legend>
+   <div id="googleOrigin"></div>
+   <div id="manualOrigin"><label for="originTerm">地名或地址</label><input id="originTerm" placeholder="例如：竹南運動公園" maxlength="240"><a id="originMaps" href="https://www.google.com/maps/" target="_blank" rel="noopener">在 Google 地圖找出發地 ↗</a></div>
+   <label for="originCoordinates">出發地座標（緯度, 經度）</label><input id="originCoordinates" autocomplete="off" spellcheck="false" placeholder="例如：24.6857, 120.8800" maxlength="64">
+  </fieldset>
+  <fieldset class="endpoint-box"><legend>抵達地</legend>
+   <div id="googleDestination"></div>
+   <div id="manualDestination"><label for="destinationTerm">地名或地址</label><input id="destinationTerm" placeholder="例如：台中市政府" maxlength="240"><a id="destinationMaps" href="https://www.google.com/maps/" target="_blank" rel="noopener">在 Google 地圖找抵達地 ↗</a></div>
+   <label for="destinationCoordinates">抵達地座標（緯度, 經度）</label><input id="destinationCoordinates" autocomplete="off" spellcheck="false" placeholder="例如：24.1625, 120.6467" maxlength="64">
+  </fieldset>
  </div>
- <button id="swapStations" type="button" disabled>交換起訖站</button>
- <p class="muted">車站按縣市分組，各組內由南到北排列。可查今天至第 7 天的班次。若起訖站與另一鐵路車站有步行連接，行程可從步行開始或結束。轉乘步行後最多候車 90 分鐘。</p>
+ <div id="googleMapPanel" hidden>
+  <div class="map-tools" role="group" aria-label="選擇要確認的地點"><button id="pickOrigin" aria-pressed="true" class="active" type="button">標記出發地</button><button id="pickDestination" aria-pressed="false" type="button">標記抵達地</button></div>
+  <div id="railMap" role="region" aria-label="Google 地圖：確認出發與抵達地點"></div>
+ </div>
+ <p id="mapNotice" class="muted" role="status"></p>
+ <h3 class="location-step">2. 選日期、查班次</h3>
+</div>
+<div class="grid query-time" style="margin-top:14px"><div class="date-field"><label for="date">搭乘日期</label><input id="date" type="date"></div><div><label for="hour">出發小時（24 小時制）</label><select id="hour"></select></div><div><label for="minute">出發分鐘</label><select id="minute"></select></div></div>
+<div id="legacyWalk" hidden><p class="muted">出發時間是第一段列車的最早出發時間。選擇第一段後，第二、三段會依實際轉乘時間自動篩選。</p><div class="grid"><div><label id="walk1label" for="walk1">豐富 → 高鐵苗栗（分鐘）</label><input id="walk1" type="number" min="0" max="180" value="15"></div><div><label id="walk2label" for="walk2">高鐵台中 → 新烏日（分鐘）</label><input id="walk2" type="number" min="0" max="180" value="15"></div></div></div>
+<div id="networkRailControls">
+ <div class="map-tools"><button id="searchNetwork" class="query-main" type="button" disabled>查詢班次</button><button id="swapStations" type="button" disabled>交換出發與抵達</button></div>
+ <p class="muted">兩端各自只比較<strong>直線 5 公里內</strong>、當天有班次的台鐵和高鐵站。</p>
+ <div class="grid station-grid">
+  <div><label for="origin">出發站</label><select id="origin" disabled><option>請先查詢班次</option></select><p class="muted point-info" id="originInfo"></p></div>
+  <div><label for="destination">抵達站</label><select id="destination" disabled><option>請先查詢班次</option></select><p class="muted point-info" id="destinationInfo"></p></div>
+ </div>
+ <p class="muted">可比較範圍內所有車站，也可指定一站。直達是不換車的台鐵或高鐵；轉乘須包含兩種運具。排行與票價以車站間計算，不含往返車站的交通。</p>
 </div></section>
-<div id="legacyResults"><section class="card" id="plans"><h2>✨ 最佳轉乘方案比較（V11）</h2><p class="muted">自動比較符合指定出發時間、兩次轉乘限制的三段組合。最快抵達依第三段抵達時間排序；最低票價只比較三段票價均已確認的組合。各模式最多顯示三組，點選「套用這組」即可帶入下方車次選單。</p><div class="compare-actions" role="group" aria-label="轉乘方案排序"><button id="sortArrival" type="button" class="active" aria-pressed="true" disabled>🏁 最快抵達 TOP 3</button><button id="sortPrice" type="button" aria-pressed="false" disabled>💰 最低票價 TOP 3</button><button id="recommend" class="recommend" type="button" disabled>✨ 套用最快抵達</button></div><div id="recommendation" class="recommendation" role="status" aria-live="polite" hidden></div><div id="comparison" class="results" aria-live="polite"><p class="muted">正在載入所選日期班次…</p></div></section>
+<div id="legacyResults" hidden><section class="card" id="plans"><h2>✨ 最佳轉乘方案比較（V11）</h2><p class="muted">自動比較符合指定出發時間、兩次轉乘限制的三段組合。最快抵達依第三段抵達時間排序；最低票價只比較三段票價均已確認的組合。各模式最多顯示三組，點選「套用這組」即可帶入下方車次選單。</p><div class="compare-actions" role="group" aria-label="轉乘方案排序"><button id="sortArrival" type="button" class="active" aria-pressed="true" disabled>🏁 最快抵達 TOP 3</button><button id="sortPrice" type="button" aria-pressed="false" disabled>💰 最低票價 TOP 3</button><button id="recommend" class="recommend" type="button" disabled>✨ 套用最快抵達</button></div><div id="recommendation" class="recommendation" role="status" aria-live="polite" hidden></div><div id="comparison" class="results" aria-live="polite"><p class="muted">正在載入所選日期班次…</p></div></section>
 <section class="card"><h2>自動班次資料</h2><div id="status" class="status" role="status" aria-live="polite">正在載入指定日期的 TDX 預定時刻表…</div><p class="muted small" id="meta"></p><button id="reload" type="button">重新讀取資料</button></section>
 <section class="card"><h2 id="title1">① 台鐵｜竹南 → 豐富</h2><label for="s1">選擇第一段班次</label><select id="s1"></select></section>
 <section class="card"><h2 id="title2">② 高鐵｜苗栗 → 台中</h2><label for="s2">選擇可轉乘班次</label><select id="s2"></select></section>
@@ -78,11 +121,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
 <section class="card" id="tripSummary"><h2>行程摘要</h2><div class="summary" id="summary">正在載入班次…</div><div class="stats" style="margin-top:12px"><div>全程耗時<strong id="duration">—</strong></div><div>兩次轉乘時間合計<strong id="wait">—</strong></div><div>成人全票總額<strong id="fare">—</strong></div><div>抵達時間<strong id="arrival">—</strong></div></div></section>
 <section class="card" id="shareCard"><h2>📋 行程複製分享（V11）</h2><p class="muted">選好三段車次後，可複製完整行程並貼到 LINE、簡訊或記事本。切換日期、方向或車次時，內容會自動更新。</p><label for="sharePreview">行程分享內容</label><textarea id="sharePreview" class="share-preview" readonly aria-label="可複製的完整行程文字" placeholder="請先選擇完整的三段車次"></textarea><div class="share-actions"><button id="copyShare" type="button" disabled>📋 複製行程</button><span id="shareFeedback" class="share-feedback" role="status" aria-live="polite"></span></div><p class="muted small">複製內容為預定時刻表，不包含即時誤點資訊；若手機瀏覽器不支援自動複製，可長按上方文字手動複製。</p></section>
 </div>
-<div id="networkResults" hidden>
+<div id="networkResults">
  <section class="card" id="networkPlans">
   <h2>路線比較</h2>
-  <p id="networkStatus" class="status" role="status"></p>
-  <button id="reloadNetwork" type="button">重新讀取資料</button>
+  <p id="networkStatus" class="status" role="status">先確認出發地與抵達地，再按「查詢班次」。</p>
   <div class="compare-actions" role="group" aria-label="全站方案排序">
    <button id="networkArrival" type="button" class="active" aria-pressed="true">最快抵達 TOP 3</button>
    <button id="networkPrice" type="button" aria-pressed="false">最低票價 TOP 3</button>
@@ -101,13 +143,13 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #3
   <div class="share-actions"><button id="networkCopy" type="button" disabled>複製行程</button><span id="networkFeedback" class="share-feedback" role="status"></span></div>
  </section>
 </div>
-<section class="card"><h2>資料來源與注意事項</h2><p class="muted">資料由 GitHub Actions 透過 TDX 產生，屬於預定時刻表，非即時誤點／停駛資訊。票價採成人單程票，高鐵為標準車廂對號座；台鐵依列車車種比對 TDX 的起訖站成人票價，自強 3000 採一般車廂票價。全站查詢提供一般購票班次，團體專開列車依臺鐵專列規定辦理。未能可靠對應的票價顯示「待確認」，不會任意估算。網站只讀取與所選日期相同的 JSON；未發布日期不會以其他日期班次替代。全站查詢只在次日資料已發布時接續跨日轉乘。步行時間為預留值；查詢未納入即時誤點、月台變動、公車及捷運。</p><div class="links"><a href="https://www.thsrc.com.tw/" target="_blank" rel="noopener">高鐵官方網站 ↗</a><a href="https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip112/gobytime" target="_blank" rel="noopener">台鐵官方時刻表 ↗</a><a href="https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip114/query" target="_blank" rel="noopener">台鐵官方票價查詢 ↗</a></div></section>
+<section class="card"><h2>資料來源與注意事項</h2><p class="muted">資料由 GitHub Actions 透過 TDX 產生，屬於預定時刻表，非即時誤點／停駛資訊。票價採成人單程票，高鐵為標準車廂對號座；台鐵依列車車種比對 TDX 的起訖站成人票價，自強 3000 採一般車廂票價。全站查詢提供一般購票班次，團體專開列車依臺鐵專列規定辦理。未能可靠對應的票價顯示「待確認」，不會任意估算。網站只讀取與所選日期相同的 JSON；未發布日期不會以其他日期班次替代。地圖查詢僅搭配所選日期上車的班次，不讀取隔日資料；當天上車的原班車可能在隔天抵達。步行時間為預留值；查詢未納入即時誤點、月台變動、公車及捷運。</p><div class="links"><a href="./location-privacy.html">位置資料及隱私</a><a href="https://www.thsrc.com.tw/" target="_blank" rel="noopener">高鐵官方網站 ↗</a><a href="https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip112/gobytime" target="_blank" rel="noopener">台鐵官方時刻表 ↗</a><a href="https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip114/query" target="_blank" rel="noopener">台鐵官方票價查詢 ↗</a></div></section>
 </main>
 <nav class="mobile-dock" aria-label="手機快捷導覽">
  <a href="#query" aria-label="前往查詢條件"><span aria-hidden="true">📅</span><span>查詢</span></a>
- <a href="#plans" aria-label="前往前三名轉乘方案"><span aria-hidden="true">🏁</span><span>TOP 3</span></a>
- <a href="#tripSummary" aria-label="前往行程摘要"><span aria-hidden="true">🚆</span><span>行程</span></a>
- <a href="#shareCard" aria-label="前往行程分享"><span aria-hidden="true">📋</span><span>分享</span></a>
+ <a href="#networkPlans" aria-label="前往前三名轉乘方案"><span aria-hidden="true">🏁</span><span>TOP 3</span></a>
+ <a href="#networkTrip" aria-label="前往行程摘要"><span aria-hidden="true">🚆</span><span>行程</span></a>
+ <a href="#networkShare" aria-label="前往行程分享"><span aria-hidden="true">📋</span><span>分享</span></a>
 </nav>
 <script>
 'use strict';
@@ -303,8 +345,9 @@ async function load(){
   display();
  }
 }
-for(let h=0;h<24;h++)$('hour').add(new Option(pad(h),pad(h)));for(let m=0;m<60;m++)$('minute').add(new Option(pad(m),pad(m)));$('hour').value='17';$('minute').value='00';setDateLimits();
+for(let h=0;h<24;h++)$('hour').add(new Option(pad(h),pad(h)));for(let m=0;m<60;m++)$('minute').add(new Option(pad(m),pad(m)));$('hour').value='00';$('minute').value='00';setDateLimits();
 for(const k of ['outbound','inbound'])$(k).addEventListener('click',()=>{direction=k;display()});
 for(const k of ['hour','minute','walk1','walk2'])$(k).addEventListener('change',()=>{$('recommendation').hidden=true;refresh();recompute()});for(const k of ['s1','s2','s3'])$(k).addEventListener('change',()=>{$('recommendation').hidden=true;refresh()});for(const [id,mode] of [['sortArrival','arrival'],['sortPrice','price']])$(id).addEventListener('click',()=>{sortMode=mode;renderComparison()});$('recommend').addEventListener('click',recommend);
-$('copyShare').addEventListener('click',copyShare);$('date').addEventListener('change',()=>{updateShare();load()});$('reload').addEventListener('click',load);load();
+$('copyShare').addEventListener('click',copyShare);$('date').addEventListener('change',()=>{if (!$('legacyResults').hidden){updateShare();load()}});$('reload').addEventListener('click',load);
+document.addEventListener('legacy-rail-opened',load);
 </script><script type="module" src="./network-ui.mjs"></script></body></html>

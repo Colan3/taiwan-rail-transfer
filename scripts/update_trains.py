@@ -141,9 +141,12 @@ def station_locations(operator, stations):
         county = COUNTY_PATTERN.search(address.replace('台', '臺'))
         coordinates = station.get('StationPosition') or {}
         latitude = coordinates.get('PositionLat')
+        longitude = coordinates.get('PositionLon')
         station_id = station.get('StationID')
-        if station_id and county and isinstance(latitude, (float, int)) and 21 < latitude < 26:
-            locations[f'{operator}:{station_id}'] = {'county': county.group(), 'latitude': latitude}
+        if (station_id and isinstance(latitude, (float, int)) and 21 < latitude < 26
+                and isinstance(longitude, (float, int)) and 119 < longitude < 123):
+            locations[f'{operator}:{station_id}'] = {'county': county.group() if county else '',
+                                                     'latitude': latitude, 'longitude': longitude}
     return locations
 
 
@@ -380,7 +383,7 @@ def main():
         locations.update(station_locations(operator, entries))
     if locations:
         write_json(DATA_DIR / 'station-locations.json', locations)
-    print(f'STATIONS: {len(locations)}/{sum(map(len, station_catalogs.values()))} with county and latitude', flush=True)
+    print(f'STATIONS: {len(locations)}/{sum(map(len, station_catalogs.values()))} with coordinates', flush=True)
     catalogs = fetch_fare_catalog(headers, station_catalogs)
     available = []
     unavailable = []

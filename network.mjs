@@ -186,3 +186,72 @@ export function searchNetwork(days, origin, destination, earliest, catalog = {})
   }
   return result;
 }
+
+// Search one service day, with strict boarding/alighting sets. Sort separate
+// suffixes by operator mask so a fast single-operator route cannot prune the
+// mixed alternatives. Pure single-operator routes only enter the public
+// rankings when they ride one train without changing vehicles.
+export function searchMapDay(day, originIds, destinationIds, earliest, catalog = {}) {
+  const result = {all: ranking(), direct: ranking(), transfer: ranking()};
+  const origins = new Set(originIds), destinations = new Set(destinationIds);
+  if (!origins.size || !destinations.size) return result;
+  const links = makeLinks(day.stations);
+  const {events, departures} = indexTrains([day], day.stations);
+  const maskOf = operator => operator === 'TRA' ? 1 : 2;
+  const buckets = () => [null, ranking(), ranking(), ranking()];
+
+  function onward(stop, train) {
+    if (stop.mapOnward) return stop.mapOnward;
+    const best = buckets();
+    if (stop.arrival < 1440) {
+      for (const [station, walk] of links.get(stop.station)) {
+        const options = departures.get(station), ready = stop.arrival + walk;
+        for (let i = firstAtOrAfter(options, ready); i < options.length; i++) {
+          const option = options[i];
+          if (option.departure >= 1440 || option.departure > ready + MAX_WAIT) break;
+          if (option.train === train) continue;
+          for (let mask = 1; mask <= 3; mask++) {
+            for (const plan of frontier(option.mapBest[mask])) offer(best[mask], plan, suffixArrival);
+          }
+        }
+      }
+    }
+    stop.mapOnward = best.slice(1).flatMap(rank => [...frontier(rank)]);
+    return stop.mapOnward;
+  }
+
+  for (const event of events) {
+    if (event.departure < earliest) break;
+    if (event.departure >= 1440) continue; // boarding must be on selected date
+    event.mapBest = buckets();
+    const isStart = origins.has(event.station), {train} = event;
+    const ownMask = maskOf(train.operator);
+    for (let i = event.position + 1; i < train.stops.length; i++) {
+      const stop = train.stops[i];
+      if (stop.arrival === null || stop.arrival <= event.departure) continue;
+      const through = onward(stop, train);
+      const terminal = destinations.has(stop.station) && stop.station !== event.station;
+      if (!terminal && !through.length) continue;
+      const ride = {operator: train.operator, number: train.number, name: train.name,
+        from: event.station, to: stop.station, departure: event.departure,
+        arrival: stop.arrival, fare: ticket(event, stop, catalog)};
+      for (const next of terminal ? [null, ...through] : through) {
+        if (next?.destination === event.station) continue;
+        const mask = ownMask | (next?.mask ?? 0);
+        const price = ride.fare === null || next?.price === null ? null : ride.fare + (next?.price ?? 0);
+        const walk = next ? links.get(stop.station).find(([id]) => id === next.ride.from)[1] : 0;
+        const plan = {ride, next, mask, walk,
+          wait: next ? next.departure - stop.arrival - walk : 0,
+          price, origin: event.station, destination: next?.destination ?? stop.station,
+          departure: ride.departure, arrival: next?.arrival ?? stop.arrival,
+          startWalk: 0, endWalk: 0, legs: 1 + (next?.legs ?? 0)};
+        offer(event.mapBest[mask], plan, suffixArrival);
+        if (isStart && (!next || mask === 3)) {
+          offer(result.all, plan);
+          offer(next ? result.transfer : result.direct, plan);
+        }
+      }
+    }
+  }
+  return result;
+}
