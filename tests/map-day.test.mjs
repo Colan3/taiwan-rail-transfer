@@ -45,9 +45,13 @@ test('direct stays single-train; mixed has both operators and respects interchan
   const r = searchMapDay(data, [B,N], [C,F], 0, fares);
   assert.deepEqual(r.direct.arrival.map(x => x.ride.number), ['direct','hsr-direct']);
   assert.equal(r.transfer.arrival[0].ride.number, 'feeder');
-  assert.equal(r.transfer.arrival[0].next.ride.number, 'mixed');
-  assert.equal(r.transfer.arrival[0].walk, 12);
-  assert.equal(r.transfer.price[0].price, 177);
+  assert.equal(r.all.arrival[0].next.ride.number, 'go-same-operator');
+  assert.equal(r.transfer.arrival[0].next.ride.number, 'go-same-operator');
+  assert.equal(r.transfer.arrival[0].walk, 5);
+  const mixed = r.transfer.arrival.find(plan => plan.mask === 3);
+  assert.equal(mixed?.next.ride.number, 'mixed');
+  assert.equal(mixed.walk, 12);
+  assert.equal(r.transfer.price.find(plan => plan.mask === 3)?.price, 177);
   assert.equal(r.direct.price[0].price, 20);
   assert.equal(searchMapDay(data, [B], [F], 541).all.arrival.length, 0);
   assert.equal(searchMapDay(data, [A], [F], 0).all.arrival.length, 0); // do not walk to H and board outside candidates
@@ -90,4 +94,45 @@ test('real network data and seeded coordinates cover all stations', () => {
     assert.ok(a.includes(plan.ride.from));
     assert.ok(b.includes(plan.destination));
   }
+});
+
+test('all-TRA: the November 29 集集 to 斗六 connection through 二水 is eligible', () => {
+  const origin = 'TRA:3434', interchange = 'TRA:3430', destination = 'TRA:3470';
+  const day = regularServices(JSON.parse(readFileSync(new URL('../data/network/2026-11-29.json', import.meta.url))));
+  const r = searchMapDay(day, [origin], [destination], 7 * 60);
+  for (const ranking of [r.all, r.transfer]) {
+    const plan = ranking.arrival[0];
+    assert.equal(plan.ride.number, '2704');
+    assert.equal(plan.ride.departure, 7 * 60 + 18);
+    assert.equal(plan.ride.to, interchange);
+    assert.equal(plan.next.ride.from, interchange);
+    assert.equal(plan.next.ride.number, '3157');
+    assert.equal(plan.arrival, 8 * 60 + 23);
+    assert.equal(plan.legs, 2);
+  }
+  assert.equal(r.direct.arrival.length, 0);
+});
+
+test('single-train TRA continuations survive pruning of faster multi-leg suffixes', () => {
+  const r = searchMapDay({stations, trains: [
+    t('feeder', [[E,'08:50'],[A,'09:00']]),
+    t('local-1', [[A,'09:05'],[B,'09:12']]),
+    t('local-2', [[A,'09:06'],[B,'09:13']]),
+    t('local-3', [[A,'09:07'],[B,'09:14']]),
+    t('connector-1', [[B,'09:20'],[C,'09:27']]),
+    t('connector-2', [[B,'09:21'],[C,'09:28']]),
+    t('connector-3', [[B,'09:22'],[C,'09:29']]),
+    t('no-extra-change', [[A,'09:40'],[C,'10:08']]),
+  ]}, [E], [C], 0);
+  assert.equal(r.transfer.arrival.length, 1);
+  assert.equal(r.transfer.arrival[0].next.ride.number, 'no-extra-change');
+  assert.equal(r.transfer.arrival[0].legs, 2);
+});
+
+test('HSR-only results still require one train', () => {
+  const r = searchMapDay({stations, trains: [
+    h('first', [[N,'09:00'],[H,'09:15']]),
+    h('second', [[H,'09:20'],[F,'09:35']]),
+  ]}, [N], [F], 0);
+  assert.equal(r.all.arrival.length, 0);
 });

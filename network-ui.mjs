@@ -288,7 +288,7 @@ function query() {
         results = data;
         status.textContent = results.all.arrival.length ?
           `已比較 ${date} 當天班次：${origin.length} 個出發站、${destination.length} 個抵達站。` :
-          `${date} 沒有符合條件的直達或台鐵＋高鐵轉乘。可調整出發時間或${stationOnly ? '車站' : '地圖選點'}。`;
+          `${date} 沒有符合條件的直達或轉乘。可調整出發時間或${stationOnly ? '車站' : '地圖選點'}。`;
         render();
         if (phoneLayout.matches) get('networkPlans').scrollIntoView({block: 'start'});
       };

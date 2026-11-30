@@ -187,10 +187,9 @@ export function searchNetwork(days, origin, destination, earliest, catalog = {})
   return result;
 }
 
-// Search one service day, with strict boarding/alighting sets. Sort separate
-// suffixes by operator mask so a fast single-operator route cannot prune the
-// mixed alternatives. Pure single-operator routes only enter the public
-// rankings when they ride one train without changing vehicles.
+// Search one service day, with strict boarding/alighting sets. Keep operator
+// masks separate for mixed routes and preserve single-train TRA continuations
+// so a multi-transfer suffix cannot crowd out a valid one-change TRA trip.
 export function searchMapDay(day, originIds, destinationIds, earliest, catalog = {}) {
   const result = {all: ranking(), direct: ranking(), transfer: ranking()};
   const origins = new Set(originIds), destinations = new Set(destinationIds);
@@ -198,7 +197,8 @@ export function searchMapDay(day, originIds, destinationIds, earliest, catalog =
   const links = makeLinks(day.stations);
   const {events, departures} = indexTrains([day], day.stations);
   const maskOf = operator => operator === 'TRA' ? 1 : 2;
-  const buckets = () => [null, ranking(), ranking(), ranking()];
+  const DIRECT_TRA_SUFFIX = 4; // one train; legal after one TRA feeder
+  const buckets = () => [null, ranking(), ranking(), ranking(), ranking()];
 
   function onward(stop, train) {
     if (stop.mapOnward) return stop.mapOnward;
@@ -210,13 +210,13 @@ export function searchMapDay(day, originIds, destinationIds, earliest, catalog =
           const option = options[i];
           if (option.departure >= 1440 || option.departure > ready + MAX_WAIT) break;
           if (option.train === train) continue;
-          for (let mask = 1; mask <= 3; mask++) {
-            for (const plan of frontier(option.mapBest[mask])) offer(best[mask], plan, suffixArrival);
+          for (let bucket = 1; bucket < best.length; bucket++) {
+            for (const plan of frontier(option.mapBest[bucket])) offer(best[bucket], plan, suffixArrival);
           }
         }
       }
     }
-    stop.mapOnward = best.slice(1).flatMap(rank => [...frontier(rank)]);
+    stop.mapOnward = [...new Set(best.slice(1).flatMap(rank => [...frontier(rank)]))];
     return stop.mapOnward;
   }
 
@@ -246,7 +246,9 @@ export function searchMapDay(day, originIds, destinationIds, earliest, catalog =
           departure: ride.departure, arrival: next?.arrival ?? stop.arrival,
           startWalk: 0, endWalk: 0, legs: 1 + (next?.legs ?? 0)};
         offer(event.mapBest[mask], plan, suffixArrival);
-        if (isStart && (!next || mask === 3)) {
+        if (!next && ownMask === 1) offer(event.mapBest[DIRECT_TRA_SUFFIX], plan, suffixArrival);
+        const oneChangeTra = mask === 1 && plan.legs === 2;
+        if (isStart && (!next || mask === 3 || oneChangeTra)) {
           offer(result.all, plan);
           offer(next ? result.transfer : result.direct, plan);
         }
