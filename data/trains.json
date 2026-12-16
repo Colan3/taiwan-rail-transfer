@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-16",
-  "updatedAt": "2026-12-16T10:56:27+08:00",
+  "date": "2026-12-17",
+  "updatedAt": "2026-12-17T01:57:17+08:00",
   "source": "TDX date-specific scheduled timetable and ODFare (not real-time)",
   "farePolicy": "Adult one-way; THSR standard reserved; TRA explicit fare categories",
   "routes": {
@@ -395,6 +395,15 @@
         "trainTypeName": ""
       },
       {
+        "trainNo": "1509",
+        "departure": "09:25",
+        "arrival": "09:42",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
         "trainNo": "0813",
         "departure": "09:58",
         "arrival": "10:15",
@@ -593,6 +602,15 @@
         "operator": "TRA",
         "trainTypeCode": "6",
         "trainTypeName": "區間"
+      },
+      {
+        "trainNo": "6685",
+        "departure": "08:12",
+        "arrival": "08:51",
+        "fare": null,
+        "operator": "TRA",
+        "trainTypeCode": "3",
+        "trainTypeName": "自強(專開列車)"
       },
       {
         "trainNo": "3167",
@@ -1439,6 +1457,15 @@
         "trainNo": "0842",
         "departure": "17:36",
         "arrival": "17:54",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
+        "trainNo": "1554",
+        "departure": "18:04",
+        "arrival": "18:22",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
