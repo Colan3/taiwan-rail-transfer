@@ -1,6 +1,6 @@
 {
   "date": "2026-12-19",
-  "updatedAt": "2026-12-17T01:57:17+08:00",
+  "updatedAt": "2026-12-17T09:46:36+08:00",
   "source": "TDX date-specific scheduled timetable and ODFare (not real-time)",
   "farePolicy": "Adult one-way; THSR standard reserved; TRA explicit fare categories",
   "routes": {
@@ -533,6 +533,15 @@
         "trainNo": "0861",
         "departure": "21:58",
         "arrival": "22:15",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
+        "trainNo": "1563",
+        "departure": "22:52",
+        "arrival": "23:10",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -1355,6 +1364,15 @@
         "trainTypeName": ""
       },
       {
+        "trainNo": "1518",
+        "departure": "09:04",
+        "arrival": "09:22",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
         "trainNo": "0810",
         "departure": "09:36",
         "arrival": "09:54",
@@ -1376,6 +1394,15 @@
         "trainNo": "0814",
         "departure": "10:36",
         "arrival": "10:54",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
+        "trainNo": "1526",
+        "departure": "11:04",
+        "arrival": "11:22",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
