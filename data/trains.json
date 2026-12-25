@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-24",
-  "updatedAt": "2026-12-24T22:50:20+08:00",
+  "date": "2026-12-25",
+  "updatedAt": "2026-12-25T09:19:43+08:00",
   "source": "TDX date-specific scheduled timetable and ODFare (not real-time)",
   "farePolicy": "Adult one-way; THSR standard reserved; TRA explicit fare categories",
   "routes": {
@@ -321,7 +321,7 @@
         "trainTypeName": "區間"
       },
       {
-        "trainNo": "2273",
+        "trainNo": "2275",
         "departure": "22:20",
         "arrival": "22:29",
         "fare": 25,
@@ -413,9 +413,27 @@
         "trainTypeName": ""
       },
       {
+        "trainNo": "1513",
+        "departure": "10:25",
+        "arrival": "10:42",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
         "trainNo": "0817",
         "departure": "10:58",
         "arrival": "11:15",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
+        "trainNo": "1517",
+        "departure": "11:25",
+        "arrival": "11:42",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -434,15 +452,6 @@
         "trainNo": "0825",
         "departure": "12:58",
         "arrival": "13:15",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
-        "trainNo": "1525",
-        "departure": "13:25",
-        "arrival": "13:42",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -470,15 +479,6 @@
         "trainNo": "0833",
         "departure": "14:58",
         "arrival": "15:15",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
-        "trainNo": "1533",
-        "departure": "15:25",
-        "arrival": "15:42",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -530,15 +530,6 @@
         "trainTypeName": ""
       },
       {
-        "trainNo": "3545",
-        "departure": "18:25",
-        "arrival": "18:42",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
         "trainNo": "1547",
         "departure": "18:40",
         "arrival": "18:56",
@@ -551,15 +542,6 @@
         "trainNo": "0849",
         "departure": "18:58",
         "arrival": "19:15",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
-        "trainNo": "5525",
-        "departure": "19:13",
-        "arrival": "19:30",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -584,15 +566,6 @@
         "trainTypeName": ""
       },
       {
-        "trainNo": "3553",
-        "departure": "20:25",
-        "arrival": "20:42",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
         "trainNo": "0857",
         "departure": "20:58",
         "arrival": "21:15",
@@ -602,27 +575,9 @@
         "trainTypeName": ""
       },
       {
-        "trainNo": "1557",
-        "departure": "21:25",
-        "arrival": "21:42",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
         "trainNo": "0861",
         "departure": "21:58",
         "arrival": "22:15",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
-        "trainNo": "1563",
-        "departure": "22:52",
-        "arrival": "23:10",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -1454,6 +1409,15 @@
         "trainTypeName": ""
       },
       {
+        "trainNo": "1518",
+        "departure": "09:04",
+        "arrival": "09:22",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
         "trainNo": "0810",
         "departure": "09:36",
         "arrival": "09:54",
@@ -1466,6 +1430,15 @@
         "trainNo": "0814",
         "departure": "10:36",
         "arrival": "10:54",
+        "fare": 270,
+        "operator": "THSR",
+        "trainTypeCode": "",
+        "trainTypeName": ""
+      },
+      {
+        "trainNo": "1526",
+        "departure": "11:04",
+        "arrival": "11:22",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -1499,27 +1472,9 @@
         "trainTypeName": ""
       },
       {
-        "trainNo": "1538",
-        "departure": "14:04",
-        "arrival": "14:22",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
         "trainNo": "0830",
         "departure": "14:36",
         "arrival": "14:54",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
-        "trainNo": "1542",
-        "departure": "15:04",
-        "arrival": "15:22",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -1553,15 +1508,6 @@
         "trainTypeName": ""
       },
       {
-        "trainNo": "1550",
-        "departure": "17:04",
-        "arrival": "17:22",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
         "trainNo": "0842",
         "departure": "17:36",
         "arrival": "17:54",
@@ -1571,27 +1517,9 @@
         "trainTypeName": ""
       },
       {
-        "trainNo": "1554",
-        "departure": "18:04",
-        "arrival": "18:22",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
         "trainNo": "0846",
         "departure": "18:36",
         "arrival": "18:54",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
-        "trainNo": "1558",
-        "departure": "19:04",
-        "arrival": "19:22",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
@@ -1610,15 +1538,6 @@
         "trainNo": "0854",
         "departure": "20:36",
         "arrival": "20:54",
-        "fare": 270,
-        "operator": "THSR",
-        "trainTypeCode": "",
-        "trainTypeName": ""
-      },
-      {
-        "trainNo": "1566",
-        "departure": "21:04",
-        "arrival": "21:22",
         "fare": 270,
         "operator": "THSR",
         "trainTypeCode": "",
