@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-28",
-  "updatedAt": "2026-12-28T09:04:41+08:00",
+  "date": "2026-12-29",
+  "updatedAt": "2026-12-29T01:48:20+08:00",
   "source": "TDX date-specific scheduled timetable and ODFare (not real-time)",
   "farePolicy": "Adult one-way; THSR standard reserved; TRA explicit fare categories",
   "routes": {
@@ -241,8 +241,8 @@
       },
       {
         "trainNo": "2233",
-        "departure": "18:03",
-        "arrival": "18:12",
+        "departure": "18:04",
+        "arrival": "18:13",
         "fare": 25,
         "operator": "TRA",
         "trainTypeCode": "6",
@@ -349,8 +349,8 @@
       },
       {
         "trainNo": "1267",
-        "departure": "23:37",
-        "arrival": "23:46",
+        "departure": "23:41",
+        "arrival": "23:50",
         "fare": 25,
         "operator": "TRA",
         "trainTypeCode": "6",
@@ -551,7 +551,7 @@
     "tra_2": [
       {
         "trainNo": "3147",
-        "departure": "06:02",
+        "departure": "05:58",
         "arrival": "06:59",
         "fare": 90,
         "operator": "TRA",
@@ -749,7 +749,7 @@
       },
       {
         "trainNo": "3029",
-        "departure": "16:04",
+        "departure": "16:03",
         "arrival": "16:41",
         "fare": 90,
         "operator": "TRA",
@@ -804,7 +804,7 @@
       {
         "trainNo": "2023",
         "departure": "18:33",
-        "arrival": "19:14",
+        "arrival": "19:15",
         "fare": 90,
         "operator": "TRA",
         "trainTypeCode": "10",
@@ -812,8 +812,8 @@
       },
       {
         "trainNo": "3277",
-        "departure": "18:43",
-        "arrival": "19:31",
+        "departure": "18:44",
+        "arrival": "19:32",
         "fare": 90,
         "operator": "TRA",
         "trainTypeCode": "6",
@@ -821,7 +821,7 @@
       },
       {
         "trainNo": "2223",
-        "departure": "18:57",
+        "departure": "18:58",
         "arrival": "20:00",
         "fare": 90,
         "operator": "TRA",
@@ -967,8 +967,8 @@
       },
       {
         "trainNo": "2138",
-        "departure": "06:47",
-        "arrival": "07:42",
+        "departure": "06:46",
+        "arrival": "07:36",
         "fare": 90,
         "operator": "TRA",
         "trainTypeCode": "6",
